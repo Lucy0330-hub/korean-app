@@ -81,7 +81,7 @@
 - [ ] Story points estimated
 - [ ] No blocking open questions
 - [x] Policy text drafted (v0.1, `privacy-policy.vi.md`)
-- [ ] Policy text approved by the product owner
+- [x] Policy text approved by the product owner (2026-12-10)
 - [ ] Design available (for UI stories; simple text layout)
 
 ## Definition of Done
