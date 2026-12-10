@@ -23,9 +23,10 @@ _Short description of what this PR does and why._
 - [ ] New environment variables added to `.env.example` and Vercel
 
 **Tests**
-- [ ] Unit tests added / updated and passing (`pnpm test`)
-- [ ] Playwright passing locally (`pnpm test:e2e`)
-- [ ] New tests have a `[TC-...]` ID and the right tags
+- [ ] Unit tests added / updated and passing (`pnpm test`) — **required**
+- [ ] Functional Playwright tests added / updated (`tests/e2e/`) — **required** for user-facing changes
+- [ ] Smoke and system suites passing locally (`pnpm test:smoke`, `pnpm test:system`)
+- [ ] New tests have a `[TC-...]` ID and the `@smoke` / `@system` tag
 - [ ] API changes: JMeter smoke run locally
 
 **Database**

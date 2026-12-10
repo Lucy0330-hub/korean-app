@@ -3,10 +3,11 @@
 ## Workflow
 1. Pick up a Jira issue (e.g. `KOR-12`) and move it to **In Progress**
 2. Create a branch from `main`
-3. Write code + tests
+3. Write code + unit tests + functional (Playwright) tests
 4. Push and open a PR using the template, including the Jira key
-5. CI green → self-review on the Preview URL → squash merge
-6. Move the Jira issue to **Done**
+5. The PR triggers the CI pipeline (see below)
+6. Pipeline green → self-review on the Preview URL → squash merge
+7. Move the Jira issue to **Done**
 
 ## Branch naming
 ```
@@ -46,9 +47,12 @@ pnpm dev                 # run the app locally
 supabase start           # start local Supabase (Docker)
 pnpm db:migrate          # run migrations
 pnpm db:seed             # load sample data
+pnpm lint                # ESLint
+pnpm typecheck           # TypeScript
 pnpm test                # unit tests (Vitest)
-pnpm test:e2e            # Playwright
-pnpm test:e2e --grep @smoke
+pnpm test:e2e            # all Playwright tests
+pnpm test:smoke          # Playwright @smoke suite
+pnpm test:system         # Playwright @system suite
 jmeter -n -t tests/perf/api-smoke.jmx -JBASE_URL=http://localhost:3000 -l results.jtl
 ```
 
@@ -62,6 +66,32 @@ tests/
  └─ perf/            # JMeter test plans (.jmx) and CSV data
 ```
 
+## Pull request rules
+Every PR must include:
+- **Unit tests** (Vitest) for new or changed logic
+- **Functional tests** (Playwright) for new or changed user-facing behavior, tagged `@smoke` and/or `@system`
+
+Opening or updating a PR runs the **CI pipeline** (`.github/workflows/ci.yml`):
+
+| Stage | Job | What it does |
+|---|---|---|
+| Basic checks | `lint` | ESLint |
+| | `typecheck` | `tsc --noEmit` |
+| | `unit` | Vitest |
+| | `build` | `next build` |
+| | `test-presence` | Fails if `src/` changed but no test file did |
+| Test suite | `smoke` | Playwright `@smoke` tests against the production build |
+| | `system` | Playwright `@system` tests, runs after smoke passes |
+
+`main` is protected: a PR can be merged only when **every job passes**, and nobody pushes to `main` directly.
+
+### Test tags
+| Tag | Meaning | When it runs |
+|---|---|---|
+| `@smoke` | Critical paths, fast | Every PR, after every deploy |
+| `@system` | Full functional / system suite | Every PR |
+| `@ai-live` | Calls the real AI | Manually only |
+
 ## Ground rules
 - **Never** commit `.env.local`, API keys or passwords
 - **Never** load test Vercel, Supabase cloud or the AI API
@@ -71,7 +101,8 @@ tests/
 
 ## Definition of Done
 - [ ] Code merged into `main` via PR
-- [ ] CI green
+- [ ] Unit tests and Playwright tests included
+- [ ] CI pipeline green (required to merge)
 - [ ] Every Acceptance Criterion has a test
 - [ ] Verified on the Preview URL
 - [ ] Docs updated
