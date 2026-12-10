@@ -68,3 +68,7 @@ Project subagents live in `.claude/agents/`:
 - `ba-writer` — PRDs, user stories and acceptance criteria from the templates
 - `qa-automation` — test cases and Playwright tests
 - `code-reviewer` — read-only review of the current diff
+
+## PRP workflow
+
+For features that touch several files, hand the work to an agent through a PRP (Product Requirement Prompt): PRD and user story (`ba-writer`) → `/generate-prp <story>` → `/execute-prp docs/prps/<file>.md` → `code-reviewer`. Template: `docs/templates/09-prp.md`. Small fixes and UI tweaks need no PRP.
