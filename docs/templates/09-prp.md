@@ -2,15 +2,16 @@
 
 A PRP (Product Requirement Prompt) is the brief an AI coding agent works from. It does **not** repeat the PRD or user story: it links to them and adds what the agent needs to build the change in one pass — the codebase context, an ordered plan, and the commands that prove the work is done.
 
-PRP = requirements (PRD + user story) + curated codebase context + implementation blueprint + validation loop
+PRP = requirements (PRD + user story) + architecture (Solution Design) + curated codebase context + implementation blueprint + validation loop
 
-Generate one with `/generate-prp <path-to-story>` and run it with `/execute-prp <path-to-prp>`. Save PRPs under `docs/prps/`, one file per story, named `KOR-<number>-<short-description>.md`.
+Generate one with `/generate-prp KOR-<n>` (or a path to the story) and run it with `/execute-prp <path-to-prp>`. Save PRPs under `docs/prps/`, one file per story, named `KOR-<number>-<short-description>.md`.
 
 | Field | Value |
 |---|---|
 | Jira Story | KOR-___ |
 | User story | `docs/requirements/<feature>.md` (section / story ID) |
 | PRD | `docs/requirements/<feature>.md` (FR-xx) |
+| Solution Design | _Confluence link, or `docs/design/<feature>-solution-design.md`_ |
 | AI Prompt Spec | _Link, or "none"_ |
 | Status | Draft / Ready / Done |
 | Confidence (1–10) | _How likely the agent succeeds in one pass_ |
