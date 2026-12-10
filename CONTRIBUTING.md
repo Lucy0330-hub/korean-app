@@ -3,7 +3,7 @@
 ## Workflow
 1. Pick up a Jira issue (e.g. `KOR-12`) and move it to **In Progress**
 2. Create a branch from `main`
-3. Write code + unit tests + functional (Playwright) tests
+3. Write code + unit tests + functional (Playwright) tests. For a multi-file feature, generate a PRP first (`/generate-prp`, template `docs/templates/09-prp.md`) and build from it (`/execute-prp`)
 4. Push and open a PR using the template, including the Jira key
 5. The PR triggers the CI pipeline (see below)
 6. Pipeline green → self-review on the Preview URL → squash merge
