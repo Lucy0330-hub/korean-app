@@ -11,9 +11,10 @@ A web app for Vietnamese learners of Korean. It is also a practice project for A
 | Frontend + API | Next.js (App Router, TypeScript, Tailwind CSS), `src/` layout |
 | Database + Auth | Supabase (Postgres) via Drizzle ORM — planned |
 | AI | `aiProvider` abstraction: Ollama locally, Claude Haiku in production, `mock` in tests — planned |
-| E2E tests | Playwright — planned |
+| Unit tests | Vitest + React Testing Library |
+| E2E tests | Playwright (smoke + system suites) |
 | Performance tests | JMeter (API, non-GUI mode) + Lighthouse CI (frontend) — planned |
-| CI/CD | GitHub Actions + Vercel; Jenkins locally for learning — planned |
+| CI/CD | GitHub Actions on every PR (required to merge) + Vercel; Jenkins locally for learning — planned |
 | Project management | Jira (project key `KOR`) + Confluence |
 
 ## Commands
@@ -22,6 +23,12 @@ A web app for Vietnamese learners of Korean. It is also a practice project for A
 pnpm dev      # run locally at http://localhost:3000
 pnpm build    # production build
 pnpm lint     # ESLint
+pnpm typecheck        # TypeScript, no emit
+pnpm test             # unit tests (Vitest), single run
+pnpm test:watch       # unit tests in watch mode
+pnpm test:e2e         # all Playwright tests (builds and starts the app)
+pnpm test:smoke       # Playwright tests tagged @smoke
+pnpm test:system      # Playwright tests tagged @system
 ```
 
 Add new commands here as they are introduced (tests, migrations, seeding).
@@ -31,7 +38,7 @@ Add new commands here as they are introduced (tests, migrations, seeding).
 - **Language:** all code, comments, docs, templates and commit messages are written in English.
 - **Branches:** `<type>/KOR-<number>-<short-description>`, e.g. `feat/KOR-12-flashcard-flip`.
 - **Commits:** Conventional Commits with the Jira key, e.g. `feat(KOR-12): add flashcard flip animation`.
-- **Tests:** Playwright test titles start with the test case ID, e.g. `[TC-HANGUL-001] ...`, and use the tags `@smoke`, `@regression`, `@ai-live`.
+- **Tests:** Playwright test titles start with the test case ID, e.g. `[TC-HANGUL-001] ...`, and use the tags `@smoke`, `@system`, `@ai-live`.
 - Full workflow: `CONTRIBUTING.md`. Document templates: `docs/templates/`.
 
 ## Ground rules
@@ -42,6 +49,17 @@ Add new commands here as they are introduced (tests, migrations, seeding).
 - Mock the AI in E2E tests; real AI calls only in tests tagged `@ai-live`.
 - Every new database table has Row Level Security enabled.
 - Changing an AI prompt means updating its AI Prompt Spec (`docs/templates/07-ai-prompt-spec.md`).
+
+## Pull request rules
+
+Every PR must meet these rules. Branch protection on `main` enforces the last one.
+
+1. **Unit tests**: new or changed logic in `src/` comes with Vitest tests (`*.test.ts(x)` next to the code or in `tests/unit/`).
+2. **Functional tests**: new or changed user-facing behavior comes with Playwright tests in `tests/e2e/`, tagged `@smoke` and/or `@system`.
+3. **Pipeline**: opening or updating a PR runs `.github/workflows/ci.yml`: lint, typecheck, build and the smoke suite always run; unit tests and the system suite run only when the PR changes app/UI code (`src/`, `public/`, `tests/`, dependencies or build/test config). Skipped jobs count as passed.
+4. **Merge gate**: a PR can be merged into `main` only when every pipeline job passes. No direct pushes to `main`.
+
+The `test-presence` job fails a PR that changes `src/` without touching any test file. Docs-only or config-only PRs are not affected.
 
 ## Agents
 

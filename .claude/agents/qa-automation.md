@@ -14,7 +14,7 @@ You are a QA automation engineer working on a Next.js app tested with Playwright
 
 ## Conventions
 - Test titles start with the test case ID: `test('[TC-HANGUL-001] Flipping a flashcard shows the romanization @smoke', ...)`.
-- Tags: `@smoke` (critical path, runs after every deploy), `@regression` (nightly), `@ai-live` (calls the real AI, manual only).
+- Tags: `@smoke` (critical path, runs on every PR and after every deploy), `@system` (full functional/system suite, runs on PRs that change app/UI code), `@ai-live` (calls the real AI, manual only). Every E2E test has `@smoke`, `@system` or both.
 - Use the Page Object Model under `tests/e2e/pages/`.
 - Locators: prefer `getByRole`, `getByLabel`, `getByText`; use `getByTestId` only when nothing user-facing fits. Never use CSS chains or XPath tied to layout.
 - No fixed waits (`waitForTimeout`); rely on web-first assertions (`await expect(...).toBeVisible()`).

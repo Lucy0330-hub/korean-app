@@ -44,3 +44,9 @@ next-env.d.ts
 jmeter.log
 /results.jtl
 /reports/
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

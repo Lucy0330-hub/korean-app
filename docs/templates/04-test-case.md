@@ -7,7 +7,7 @@
   ```ts
   test('[TC-HANGUL-001] Flipping a flashcard shows the romanization @smoke', async ({ page }) => { ... });
   ```
-- **Tags:** `@smoke` (after every deploy), `@regression` (nightly), `@ai-live` (calls the real AI, run manually)
+- **Tags:** `@smoke` (critical path, every PR and after every deploy), `@system` (full functional suite, PRs that change app/UI code), `@ai-live` (calls the real AI, run manually)
 
 ---
 
@@ -56,7 +56,7 @@
 | Type | Functional |
 | Automation | Automated |
 | Test file | `tests/e2e/hangul/flashcard.spec.ts` |
-| Tags | `@smoke` `@regression` |
+| Tags | `@smoke` `@system` |
 
 **Preconditions**
 - Basic consonant set is seeded

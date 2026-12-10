@@ -31,7 +31,7 @@ _Extra information, PRD link (FR-xx), design link._
 
 ## Required tests
 - [ ] Unit tests (Vitest)
-- [ ] E2E tests (Playwright), tagged `@smoke` / `@regression`
+- [ ] E2E tests (Playwright), tagged `@smoke` / `@system`
 - [ ] Test cases in Qase/Confluence: TC-___
 - [ ] Performance test (JMeter), if the story adds or changes an API
 
