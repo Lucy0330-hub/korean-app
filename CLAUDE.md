@@ -71,4 +71,16 @@ Project subagents live in `.claude/agents/`:
 
 ## PRP workflow
 
-For features that touch several files, hand the work to an agent through a PRP (Product Requirement Prompt): PRD and user story (`ba-writer`) → `/generate-prp <story>` → `/execute-prp docs/prps/<file>.md` → `code-reviewer`. Template: `docs/templates/09-prp.md`. Small fixes and UI tweaks need no PRP.
+For features that touch several files, hand the work to an agent through a PRP (Product Requirement Prompt): PRD and user story (`ba-writer`) → Solution Design for the Epic → `/generate-prp KOR-<n>` → `/execute-prp docs/prps/<file>.md` → `code-reviewer`. Template: `docs/templates/09-prp.md`. Small fixes and UI tweaks need no PRP.
+
+Where documents live:
+
+| Document | Answers | Location |
+|---|---|---|
+| PRD | What and why | `docs/requirements/<feature>/` |
+| User story | One shippable slice + acceptance criteria | Jira (tracking) + `docs/requirements/<feature>/stories/` (source of truth) |
+| Solution Design | How the system is designed for an Epic | Confluence space `SD`, folder "Solution Design" (template `docs/templates/10-solution-design.md`); index of links in `docs/design/README.md` |
+| ADR | One technical decision and why | `docs/adr/` |
+| PRP | Implementation brief for an agent, one per story | `docs/prps/` |
+
+Jira site: `vantt0330.atlassian.net`, project `KOR`.
