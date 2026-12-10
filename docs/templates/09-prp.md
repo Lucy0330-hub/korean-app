@@ -11,7 +11,7 @@ Generate one with `/generate-prp KOR-<n>` (or a path to the story) and run it wi
 | Jira Story | KOR-___ |
 | User story | `docs/requirements/<feature>.md` (section / story ID) |
 | PRD | `docs/requirements/<feature>.md` (FR-xx) |
-| Solution Design | _Confluence link, or `docs/design/<feature>-solution-design.md`_ |
+| Solution Design | _Confluence link (see `docs/design/README.md`)_ |
 | AI Prompt Spec | _Link, or "none"_ |
 | Status | Draft / Ready / Done |
 | Confidence (1–10) | _How likely the agent succeeds in one pass_ |

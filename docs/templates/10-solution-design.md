@@ -1,6 +1,6 @@
 # Solution Design: [Epic / feature name]
 
-_Lives in Confluence (space "Korean App", page tree "Solution Design"). One page per Epic or major feature. Written before the first PRP of the Epic; `/generate-prp` reads it. Keep it at the system level: how the parts fit together and why. Per-story file-by-file detail belongs in the PRP, single decisions in an ADR._
+_Lives in Confluence (space "Software Development" `SD`, folder "Solution Design"); add its link to `docs/design/README.md`. One page per Epic or major feature. Written before the first PRP of the Epic; `/generate-prp` reads it. Keep it at the system level: how the parts fit together and why. Per-story file-by-file detail belongs in the PRP, single decisions in an ADR._
 
 | Field | Value |
 |---|---|

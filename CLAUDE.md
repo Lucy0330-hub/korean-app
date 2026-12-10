@@ -79,7 +79,7 @@ Where documents live:
 |---|---|---|
 | PRD | What and why | `docs/requirements/<feature>/` |
 | User story | One shippable slice + acceptance criteria | Jira (tracking) + `docs/requirements/<feature>/stories/` (source of truth) |
-| Solution Design | How the system is designed for an Epic | Confluence (template `docs/templates/10-solution-design.md`); drafts in `docs/design/` until Confluence is enabled |
+| Solution Design | How the system is designed for an Epic | Confluence space `SD`, folder "Solution Design" (template `docs/templates/10-solution-design.md`); index of links in `docs/design/README.md` |
 | ADR | One technical decision and why | `docs/adr/` |
 | PRP | Implementation brief for an agent, one per story | `docs/prps/` |
 

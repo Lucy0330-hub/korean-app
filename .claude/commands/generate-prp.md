@@ -15,7 +15,7 @@ A PRP turns an approved story into a brief an AI agent can build from in one pas
    - The repo story file is the source of truth for acceptance criteria. If Jira and the file disagree, use the file and list the difference under "Open questions and risks".
    - If there is no story with Given/When/Then acceptance criteria yet, stop and suggest running the `ba-writer` agent first.
    - Read the PRD the story links to.
-2. **Read the Solution Design** for the story's Epic. It is the architecture the PRP must follow (components, flows, data model, security, test strategy). Look for it in Confluence first (search the Atlassian connector for the Epic key or feature name), then under `docs/design/`. Do not contradict it; if the story cannot be built within it, stop and list the conflict. If no Solution Design exists for a multi-story Epic, say so and suggest writing one from `docs/templates/10-solution-design.md` first.
+2. **Read the Solution Design** for the story's Epic. It is the architecture the PRP must follow (components, flows, data model, security, test strategy). Find its link in `docs/design/README.md` and read the page with the Atlassian connector (Confluence space `SD`, folder "Solution Design"). If the connector is unavailable, stop and ask for the page content instead of guessing. Do not contradict it; if the story cannot be built within it, stop and list the conflict. If no Solution Design exists for a multi-story Epic, say so and suggest writing one from `docs/templates/10-solution-design.md` first.
 3. **Read the template:** `docs/templates/09-prp.md`. Follow its sections exactly.
 4. **Research the codebase.**
    - Read `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`.
