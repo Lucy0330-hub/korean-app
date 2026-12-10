@@ -7,7 +7,7 @@
   ```ts
   test('[TC-HANGUL-001] Flipping a flashcard shows the romanization @smoke', async ({ page }) => { ... });
   ```
-- **Tags:** `@smoke` (critical path, every PR and after every deploy), `@system` (full functional suite, every PR), `@ai-live` (calls the real AI, run manually)
+- **Tags:** `@smoke` (critical path, every PR and after every deploy), `@system` (full functional suite, PRs that change app/UI code), `@ai-live` (calls the real AI, run manually)
 
 ---
 

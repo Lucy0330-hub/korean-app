@@ -56,7 +56,7 @@ Every PR must meet these rules. Branch protection on `main` enforces the last on
 
 1. **Unit tests**: new or changed logic in `src/` comes with Vitest tests (`*.test.ts(x)` next to the code or in `tests/unit/`).
 2. **Functional tests**: new or changed user-facing behavior comes with Playwright tests in `tests/e2e/`, tagged `@smoke` and/or `@system`.
-3. **Pipeline**: opening or updating a PR runs `.github/workflows/ci.yml`: lint, typecheck, unit tests, build, then the smoke suite and the system suite against the production build.
+3. **Pipeline**: opening or updating a PR runs `.github/workflows/ci.yml`: lint, typecheck, build and the smoke suite always run; unit tests and the system suite run only when the PR changes app/UI code (`src/`, `public/`, `tests/`, dependencies or build/test config). Skipped jobs count as passed.
 4. **Merge gate**: a PR can be merged into `main` only when every pipeline job passes. No direct pushes to `main`.
 
 The `test-presence` job fails a PR that changes `src/` without touching any test file. Docs-only or config-only PRs are not affected.

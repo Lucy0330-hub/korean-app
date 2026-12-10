@@ -73,15 +73,18 @@ Every PR must include:
 
 Opening or updating a PR runs the **CI pipeline** (`.github/workflows/ci.yml`):
 
-| Stage | Job | What it does |
-|---|---|---|
-| Basic checks | `lint` | ESLint |
-| | `typecheck` | `tsc --noEmit` |
-| | `unit` | Vitest |
-| | `build` | `next build` |
-| | `test-presence` | Fails if `src/` changed but no test file did |
-| Test suite | `smoke` | Playwright `@smoke` tests against the production build |
-| | `system` | Playwright `@system` tests, runs after smoke passes |
+| Stage | Job | What it does | Runs |
+|---|---|---|---|
+| Setup | `changes` | Detects whether the PR changes app/UI code | Always |
+| Basic checks | `lint` | ESLint | Always |
+| | `typecheck` | `next typegen && tsc --noEmit` | Always |
+| | `unit` | Vitest | Only on app/UI changes |
+| | `build` | `next build` | Always |
+| | `test-presence` | Fails if `src/` changed but no test file did | Always on PRs |
+| Test suite | `smoke` | Playwright `@smoke` tests against the production build | Always |
+| | `system` | Playwright `@system` tests, after smoke passes | Only on app/UI changes |
+
+"App/UI changes" means any change under `src/`, `public/` or `tests/`, to `package.json` / `pnpm-lock.yaml`, to Next.js, TypeScript, PostCSS, Vitest or Playwright config, `.nvmrc`, or the CI workflow itself. A PR that only touches docs, templates or agent files skips unit and system tests. Skipped jobs count as passed, so such a PR can still merge.
 
 `main` is protected: a PR can be merged only when **every job passes**, and nobody pushes to `main` directly.
 
@@ -89,7 +92,7 @@ Opening or updating a PR runs the **CI pipeline** (`.github/workflows/ci.yml`):
 | Tag | Meaning | When it runs |
 |---|---|---|
 | `@smoke` | Critical paths, fast | Every PR, after every deploy |
-| `@system` | Full functional / system suite | Every PR |
+| `@system` | Full functional / system suite | PRs with app/UI changes |
 | `@ai-live` | Calls the real AI | Manually only |
 
 ## Ground rules
