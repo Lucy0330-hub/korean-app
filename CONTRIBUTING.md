@@ -44,9 +44,10 @@ Including `KOR-xx` in branch names and commits lets Jira link them automatically
 ## Common commands
 ```bash
 pnpm dev                 # run the app locally
-supabase start           # start local Supabase (Docker)
-pnpm db:migrate          # run migrations
-pnpm db:seed             # load sample data
+pnpm db:start            # start local Supabase (Docker + Supabase CLI)
+pnpm db:reset            # recreate the local database and apply migrations
+pnpm test:db             # database tests (pgTAP)
+supabase migration new <name>   # new SQL migration in supabase/migrations (ADR-001)
 pnpm lint                # ESLint
 pnpm typecheck           # TypeScript
 pnpm test                # unit tests (Vitest)
