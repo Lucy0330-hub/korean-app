@@ -68,10 +68,11 @@ Project subagents live in `.claude/agents/`:
 - `ba-writer` — PRDs, user stories and acceptance criteria from the templates
 - `qa-automation` — test cases and Playwright tests
 - `code-reviewer` — read-only review of the current diff
+- `learning-notes` — after a story is implemented, writes a Vietnamese study note (steps, tools, outputs, gotchas, alternatives) to Confluence
 
 ## PRP workflow
 
-For features that touch several files, hand the work to an agent through a PRP (Product Requirement Prompt): PRD and user story (`ba-writer`) → Solution Design for the Epic → `/generate-prp KOR-<n>` → `/execute-prp docs/prps/<file>.md` → `code-reviewer`. Template: `docs/templates/09-prp.md`. Small fixes and UI tweaks need no PRP.
+For features that touch several files, hand the work to an agent through a PRP (Product Requirement Prompt): PRD and user story (`ba-writer`) → Solution Design for the Epic → `/generate-prp KOR-<n>` → `/execute-prp docs/prps/<file>.md` → `code-reviewer` → `learning-notes`. Template: `docs/templates/09-prp.md`. Small fixes and UI tweaks need no PRP.
 
 Where documents live:
 
@@ -82,5 +83,6 @@ Where documents live:
 | Solution Design | How the system is designed for an Epic | Confluence space `SD`, folder "Solution Design" (template `docs/templates/10-solution-design.md`); index of links in `docs/design/README.md` |
 | ADR | One technical decision and why | `docs/adr/` |
 | PRP | Implementation brief for an agent, one per story | `docs/prps/` |
+| Learning note | How a story was built and why, for learning (Vietnamese) | Confluence space `SD`, folder "Learning Notes" (template `docs/templates/11-learning-note.md`); index in `docs/learning/README.md` |
 
 Jira site: `vantt0330.atlassian.net`, project `KOR`.

@@ -16,6 +16,7 @@ Implement the PRP at: $ARGUMENTS
 7. **Check acceptance.** Confirm every row of "Done when" has a passing test, then go through the final checklist.
 8. **Update the PRP.** Set its status to "Done" and note any deviation from the blueprint under "Open questions and risks".
 9. **Review.** Run the `code-reviewer` agent on the diff and fix what it finds.
+10. **Learning note.** Run the `learning-notes` agent with the Jira key and a short brief of what happened: steps taken, validation failures and their causes, review findings and fixes, deviations from the PRP. It publishes the note to Confluence.
 
 ## Rules
 - Follow `CLAUDE.md` ground rules: no secrets committed, AI mocked in E2E tests, Row Level Security on new tables.
