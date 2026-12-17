@@ -9,7 +9,7 @@ A web app for Vietnamese learners of Korean. It is also a practice project for A
 | Area | Choice |
 |---|---|
 | Frontend + API | Next.js (App Router, TypeScript, Tailwind CSS), `src/` layout |
-| Database + Auth | Supabase (Postgres) via Drizzle ORM — planned |
+| Database + Auth | Supabase (Postgres + Auth); SQL migrations in `supabase/migrations` (ADR-001), DB tests with pgTAP |
 | AI | `aiProvider` abstraction: Ollama locally, Claude Haiku in production, `mock` in tests — planned |
 | Unit tests | Vitest + React Testing Library |
 | E2E tests | Playwright (smoke + system suites) |
@@ -29,6 +29,11 @@ pnpm test:watch       # unit tests in watch mode
 pnpm test:e2e         # all Playwright tests (builds and starts the app)
 pnpm test:smoke       # Playwright tests tagged @smoke
 pnpm test:system      # Playwright tests tagged @system
+pnpm db:start         # start local Supabase (needs Docker, e.g. OrbStack, and the Supabase CLI)
+pnpm db:stop          # stop local Supabase
+pnpm db:reset         # recreate the local database and apply all migrations
+pnpm test:db          # database tests (pgTAP in supabase/tests/database), needs db:start
+supabase migration new <name>   # create a new SQL migration
 ```
 
 Add new commands here as they are introduced (tests, migrations, seeding).
@@ -56,7 +61,7 @@ Every PR must meet these rules. Branch protection on `main` enforces the last on
 
 1. **Unit tests**: new or changed logic in `src/` comes with Vitest tests (`*.test.ts(x)` next to the code or in `tests/unit/`).
 2. **Functional tests**: new or changed user-facing behavior comes with Playwright tests in `tests/e2e/`, tagged `@smoke` and/or `@system`.
-3. **Pipeline**: opening or updating a PR runs `.github/workflows/ci.yml`: lint, typecheck, build and the smoke suite always run; unit tests and the system suite run only when the PR changes app/UI code (`src/`, `public/`, `tests/`, dependencies or build/test config). Skipped jobs count as passed.
+3. **Pipeline**: opening or updating a PR runs `.github/workflows/ci.yml`: lint, typecheck, build and the smoke suite always run; unit tests and the system suite run only when the PR changes app/UI code (`src/`, `public/`, `tests/`, dependencies or build/test config); DB tests (pgTAP) run only when the PR changes `supabase/` or the workflow. Skipped jobs count as passed.
 4. **Merge gate**: a PR can be merged into `main` only when every pipeline job passes. No direct pushes to `main`.
 
 The `test-presence` job fails a PR that changes `src/` without touching any test file. Docs-only or config-only PRs are not affected.
