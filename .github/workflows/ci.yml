@@ -20,13 +20,14 @@ env:
 
 jobs:
   # ---------- Detect what the PR changes ----------
-  # Unit and system tests run only when app/UI code changes.
+  # Unit and system tests run only when app/UI code changes; DB tests only when the database changes.
   # A job skipped by `if:` counts as passed for branch protection, so docs-only PRs can still merge.
   changes:
     name: Detect changes
     runs-on: ubuntu-latest
     outputs:
       app: ${{ steps.filter.outputs.app }}
+      db: ${{ steps.filter.outputs.db }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +39,7 @@ jobs:
         run: |
           # Pushes to main and manual runs always test everything.
           if [ "$EVENT" != "pull_request" ]; then
-            echo "app=true" >> "$GITHUB_OUTPUT"; exit 0
+            echo "app=true" >> "$GITHUB_OUTPUT"; echo "db=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           changed=$(git diff --name-only "$BASE_SHA"...HEAD)
           echo "Changed files:"; echo "$changed"
@@ -48,6 +49,12 @@ jobs:
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+          # Database: migrations, pgTAP tests and Supabase config.
+          if echo "$changed" | grep -qE '^(supabase/|\.github/workflows/ci\.yml$)'; then
+            echo "db=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "db=false" >> "$GITHUB_OUTPUT"
           fi
 
   # ---------- Stage 1: basic checks (run in parallel) ----------
@@ -98,6 +105,21 @@ jobs:
             exit 1
           fi
           echo "OK"
+
+  db:
+    name: DB tests
+    needs: [changes]
+    if: needs.changes.outputs.db == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      # Postgres only: enough to apply migrations and run pgTAP (no API, Auth server or Studio).
+      - run: supabase db start
+      - run: supabase test db
 
   build:
     name: Build
