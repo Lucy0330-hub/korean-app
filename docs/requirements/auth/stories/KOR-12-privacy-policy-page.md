@@ -59,7 +59,7 @@
 ## Technical notes
 - Related APIs / DB tables: none. Static server-rendered page; route `/privacy` must not be on the protected route list (KOR-10).
 - Text lives in one content file so the product owner can edit wording without touching components. Approved v0.1: [`src/content/privacy-policy.vi.md`](../../../../src/content/privacy-policy.vi.md) (moved from `docs/requirements/auth/` in the implementation PR; render it on `/privacy`; fill its `{{CONTACT_EMAIL}}`, `{{SUPABASE_REGION}}` and `{{LAST_UPDATED}}` placeholders from env/config at build time).
-- New environment variables: `NEXT_PUBLIC_CONTACT_EMAIL` for the contact line (in `.env.example` with no real value). Required for production builds, which fail without it so the page never ships without a contact address; local, CI and preview builds show a neutral placeholder text.
+- New environment variables: `NEXT_PUBLIC_CONTACT_EMAIL` for the contact line (in `.env.example` with no real value). Required by every production build (Vercel Production, self-hosted or a local `pnpm build`), which fails without it so the page never ships without a contact address; CI test runs, Vercel preview/development deployments and `pnpm dev` show a neutral placeholder text.
 - Calls the AI? No.
 
 ## Required tests

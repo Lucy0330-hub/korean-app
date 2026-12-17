@@ -2,6 +2,8 @@ import { afterEach, describe, expect, test } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import PrivacyPage from "@/app/privacy/page";
 import NotFound from "@/app/not-found";
+import { PolicyMarkdown } from "@/app/privacy/policy-markdown";
+import { contactMarkdown } from "@/lib/privacy/policy";
 
 // Vitest runs without globals, so Testing Library cannot clean up on its own.
 afterEach(cleanup);
@@ -48,6 +50,15 @@ describe("/privacy page", () => {
     render(<PrivacyPage />);
     expect(screen.getByRole("link", { name: /Về trang chủ/ }).getAttribute("href")).toBe("/");
   });
+});
+
+test("contact email with underscores renders as a plain mailto link, not italics", () => {
+  const { container } = render(
+    <PolicyMarkdown markdown={`Liên hệ: **${contactMarkdown("hoc_tieng_han@example.com")}**`} />,
+  );
+  const link = screen.getByRole("link", { name: "hoc_tieng_han@example.com" });
+  expect(link.getAttribute("href")).toBe("mailto:hoc_tieng_han@example.com");
+  expect(container.querySelector("em")).toBeNull();
 });
 
 test("404 page is in Vietnamese and links home", () => {

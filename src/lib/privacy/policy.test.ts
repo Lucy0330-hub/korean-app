@@ -1,18 +1,13 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, test } from "vitest";
+import contentFile from "@/content/privacy-policy.vi.md?raw";
 import {
   buildPolicyMarkdown,
   CONTACT_EMAIL_FALLBACK,
   contactMarkdown,
   formatVietnameseDate,
+  isContactEmailRequired,
   PRIVACY_POLICY_CONFIG,
 } from "./policy";
-
-const contentFile = readFileSync(
-  path.join(process.cwd(), "src/content/privacy-policy.vi.md"),
-  "utf8",
-);
 
 describe("formatVietnameseDate", () => {
   test("formats an ISO date as DD/MM/YYYY", () => {
@@ -38,6 +33,35 @@ describe("contactMarkdown", () => {
 
   test("rejects a value that is not an email, so it cannot inject markdown", () => {
     expect(() => contactMarkdown("[click](https://evil.example)")).toThrow(/not a valid email/);
+  });
+
+  test.each(["*team*@example.com", "`team`@example.com", "team@exa*mple.com", "a b@example.com"])(
+    "rejects markdown characters in %s",
+    (email) => {
+      expect(() => contactMarkdown(email)).toThrow(/not a valid email/);
+    },
+  );
+
+  test("escapes underscores so they are not read as italics", () => {
+    expect(contactMarkdown("hoc_tieng_han@example.com")).toBe(
+      "[hoc\\_tieng\\_han@example.com](mailto:hoc_tieng_han@example.com)",
+    );
+  });
+});
+
+describe("isContactEmailRequired", () => {
+  test.each([
+    [{ NODE_ENV: "production" }, true], // self-hosted or local production build
+    [{ NODE_ENV: "production", VERCEL_ENV: "production" }, true],
+    [{ NODE_ENV: "production", VERCEL_ENV: "production", CI: "1" }, true], // Vercel sets CI=1
+    [{ NODE_ENV: "production", VERCEL_ENV: "preview", CI: "1" }, false],
+    [{ NODE_ENV: "production", VERCEL_ENV: "preview" }, false],
+    [{ NODE_ENV: "production", VERCEL_ENV: "development" }, false],
+    [{ NODE_ENV: "production", CI: "true" }, false],
+    [{ NODE_ENV: "development" }, false],
+    [{ NODE_ENV: "test" }, false],
+  ])("%o -> %s", (env, expected) => {
+    expect(isContactEmailRequired(env)).toBe(expected);
   });
 });
 

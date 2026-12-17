@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildPolicyMarkdown, PRIVACY_POLICY_CONFIG } from "@/lib/privacy/policy";
+import policySource from "@/content/privacy-policy.vi.md?raw";
+import { buildPolicyMarkdown, isContactEmailRequired, PRIVACY_POLICY_CONFIG } from "@/lib/privacy/policy";
 import { linkClass } from "@/lib/ui/styles";
 import { PolicyMarkdown } from "./policy-markdown";
 
@@ -12,16 +11,13 @@ export const metadata: Metadata = {
     "Dữ liệu ứng dụng học tiếng Hàn thu thập, cách sử dụng, nơi lưu trữ và quyền của bạn.",
 };
 
-// Read once at module scope: the file never changes between requests, so the page is
-// prerendered at build time (see "Prerendering" in the Next.js caching guide).
-const policyMarkdown = buildPolicyMarkdown(
-  readFileSync(path.join(process.cwd(), "src/content/privacy-policy.vi.md"), "utf8"),
-  {
-    ...PRIVACY_POLICY_CONFIG,
-    contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
-    requireContactEmail: process.env.VERCEL_ENV === "production",
-  },
-);
+// The content file is bundled as a string at build time (`?raw` import), so the page
+// never reads the disk at runtime and stays correct even if it stops being prerendered.
+const policyMarkdown = buildPolicyMarkdown(policySource, {
+  ...PRIVACY_POLICY_CONFIG,
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
+  requireContactEmail: isContactEmailRequired(process.env),
+});
 
 export default function PrivacyPage() {
   return (

@@ -23,7 +23,9 @@ export type PolicyValues = {
   requireContactEmail?: boolean;
 };
 
-const EMAIL_PATTERN = /^[^\s@<>()[\]]+@[^\s@<>()[\]]+\.[^\s@<>()[\]]+$/;
+// Deliberately narrow: letters, digits and . _ % + - only, so the value cannot carry
+// markdown syntax (* ` [ ] ( ) < >) into the page.
+const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const LEADING_COMMENT = /^\s*<!--[\s\S]*?-->\s*/;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -37,6 +39,19 @@ export function formatVietnameseDate(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
+/**
+ * Whether this build must have a contact email. Any production build (`next build`) needs one,
+ * on Vercel or self-hosted, except builds known not to reach learners: CI test runs and
+ * Vercel preview or development deployments.
+ */
+export function isContactEmailRequired(env: Record<string, string | undefined>): boolean {
+  if (env.NODE_ENV !== "production") return false;
+  // Checked before CI: Vercel sets CI=1 in its own builds too.
+  if (env.VERCEL_ENV === "production") return true;
+  if (env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "development") return false;
+  return !env.CI;
+}
+
 /** Contact line: a mailto link when a valid email is configured, otherwise the fallback text. */
 export function contactMarkdown(email: string | undefined): string {
   const trimmed = email?.trim();
@@ -46,7 +61,8 @@ export function contactMarkdown(email: string | undefined): string {
   if (!EMAIL_PATTERN.test(trimmed)) {
     throw new Error("NEXT_PUBLIC_CONTACT_EMAIL is not a valid email address");
   }
-  return `[${trimmed}](mailto:${trimmed})`;
+  // `_` is allowed in emails but means italics in markdown, so escape it in the link text.
+  return `[${trimmed.replaceAll("_", "\\_")}](mailto:${trimmed})`;
 }
 
 /**

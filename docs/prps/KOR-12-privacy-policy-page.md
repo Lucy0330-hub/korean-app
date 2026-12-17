@@ -40,7 +40,7 @@
 **Docs**
 | Source | Why |
 |---|---|
-| `node_modules/next/dist/docs/app/getting-started/caching.md` ("Prerendering") | `cacheComponents` is on; `fs.readFileSync` at module scope is prerendered, `await readFile` inside the component is not |
+| `node_modules/next/dist/docs/app/api-reference/turbopack.md` (`import.meta.glob`, `?raw`) and `config/next-config-js/turbopack.md` ("Module types") | Turbopack has no built-in `?raw`; a rule with `condition: { query: "?raw" }, type: "text"` bundles the markdown as a string |
 | `node_modules/next/dist/docs/app/api-reference/file-conventions/not-found.md` | Root `app/not-found.tsx` handles unmatched URLs |
 | `node_modules/next/dist/docs/app/guides/environment-variables.md` | `NEXT_PUBLIC_*` values are inlined at build time |
 | `node_modules/next/dist/docs/app/guides/mdx.md` | Why not `@next/mdx`: the content file starts with an HTML comment, which MDX rejects |
@@ -67,6 +67,8 @@
 | Create | `src/app/privacy/page.tsx`, `src/app/privacy/policy-markdown.tsx` | Page and markdown-to-Tailwind mapping |
 | Create | `src/app/not-found.tsx` | Vietnamese 404 |
 | Create | `src/lib/ui/styles.ts` | Shared link style with focus ring |
+| Create | `src/types/raw.d.ts` | Types for `?raw` imports |
+| Modify | `next.config.ts` | Turbopack rule: `*.md?raw` → text |
 | Modify | `src/app/layout.tsx` | `lang="vi"`, real title template |
 | Modify | `.env.example` | `NEXT_PUBLIC_CONTACT_EMAIL` |
 | Create | `tests/e2e/privacy/privacy.spec.ts`, `tests/e2e/pages/privacy-page.ts`, `tests/unit/privacy-page.test.tsx` | Tests |
@@ -75,7 +77,7 @@
 1. Add `react-markdown` and `remark-gfm` (tables need GFM).
 2. Move the content file and update the story link.
 3. Write `buildPolicyMarkdown()`: strip the leading comment, fill placeholders, fail on any leftover `{{...}}`, fail a production build (`VERCEL_ENV=production`) without a contact email, validate the email so it cannot inject markdown.
-4. Build the page, reading the file at module scope so it is prerendered (`○ /privacy` in `next build`).
+4. Build the page, importing the file with `?raw` so it is bundled at build time and never read from disk at runtime (`○ /privacy` in `next build`).
 5. Add the Vietnamese 404 and `lang="vi"`.
 6. Write the tests in section 2.
 
@@ -110,8 +112,13 @@ pnpm test:system
 - **Deviation from the story's tech note:** the content file moved from `docs/requirements/auth/` to `src/content/` so it is bundled with the app and edits to it run the app tests in CI.
 
 - **AC7 follow-up:** Lighthouse CI is not in the pipeline yet; AC7 is checked by hand until the planned Lighthouse CI story adds it.
-- **Module-scope file read:** works because the page is prerendered. `export const dynamic = "force-static"` is not available with `cacheComponents`; if the page ever needs request data, import the markdown at build time instead.
 
 **Code review (code-reviewer agent), fixed:** each table region now has its own accessible name built from its header cells; the focus test tabs through every link and table region instead of the home link only; new dependencies pinned to exact versions like the others; the story's technical note now says `NEXT_PUBLIC_CONTACT_EMAIL` is required for production. Not done: `@axe-core/playwright` (contrast is covered by the manual Lighthouse run; worth adding with Lighthouse CI).
 
-**Results (2026-12-17):** lint, typecheck, 18 unit tests, build (`○ /privacy`) and 8 Playwright tests pass. Lighthouse on localhost: Performance 100, Accessibility 100, LCP 0.8 s.
+**Second review (approved by the product owner), fixed:**
+1. The contact email is required by every production build (Vercel Production, self-hosted, local `pnpm build`), not only on Vercel. Only CI test runs, Vercel preview/development and `pnpm dev` may show the placeholder (`isContactEmailRequired()`). `VERCEL_ENV=production` is checked before `CI`, because Vercel sets `CI=1` in its own builds.
+2. The email check accepts only letters, digits and `. _ % + -`, and `_` is escaped in the link text, so the address cannot turn into italics or other markdown.
+3. The content file is imported with `?raw` and bundled at build time instead of `readFileSync` at runtime.
+4. The focus test no longer depends on Tab order: it numbers every link and table region, tabs through the page and checks each one was reached with a visible focus ring.
+
+**Results (2026-12-17):** lint, typecheck, 33 unit tests, build (`○ /privacy`) and 8 Playwright tests pass. Lighthouse on localhost: Performance 100, Accessibility 100, LCP 0.8 s.

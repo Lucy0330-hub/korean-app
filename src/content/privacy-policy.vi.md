@@ -1,5 +1,5 @@
 <!--
-Content file for KOR-12, rendered on /privacy by src/app/privacy/page.tsx.
+Content file for KOR-12, bundled at build time and rendered on /privacy by src/app/privacy/page.tsx.
 Learner-facing, so the text is in Vietnamese by design.
 
 Status: v0.1, approved by the product owner on 2026-12-10.

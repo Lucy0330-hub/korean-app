@@ -93,20 +93,33 @@ test.describe("Privacy policy page", () => {
       const privacy = new PrivacyPage(page);
       await privacy.goto();
 
-      const focusables = page.locator("main a[href], main [tabindex='0']");
-      const count = await focusables.count();
-      expect(count).toBeGreaterThanOrEqual(3); // home link + two table regions
-
-      for (let i = 0; i < count; i++) {
-        await page.keyboard.press("Tab");
-        const target = focusables.nth(i);
-        await expect(target).toBeFocused();
-        const outline = await target.evaluate((el) => {
-          const style = getComputedStyle(el);
-          return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+      // Number every focusable element in the page content, so the check does not depend
+      // on the Tab order or on which optional links (e.g. the contact mailto) exist.
+      const total = await page
+        .locator("main a[href], main [tabindex='0']")
+        .evaluateAll((els) => {
+          els.forEach((el, i) => el.setAttribute("data-focus-check", String(i)));
+          return els.length;
         });
-        expect(outline.style, `focus ring on element ${i}`).not.toBe("none");
-        expect(outline.width, `focus ring on element ${i}`).toBeGreaterThan(0);
+      expect(total).toBeGreaterThanOrEqual(3); // home link + two table regions
+
+      // Tab through the page and record the focus ring of every numbered element reached.
+      const rings = new Map<string, boolean>();
+      for (let step = 0; step < total + 10 && rings.size < total; step++) {
+        await page.keyboard.press("Tab");
+        const focused = await page.evaluate(() => {
+          const el = document.activeElement;
+          const id = el?.getAttribute("data-focus-check");
+          if (!el || id === null || id === undefined) return null;
+          const style = getComputedStyle(el);
+          return { id, ring: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0 };
+        });
+        if (focused) rings.set(focused.id, focused.ring);
+      }
+
+      expect(rings.size, "every link and table region is reachable with Tab").toBe(total);
+      for (const [id, ring] of rings) {
+        expect(ring, `focus ring on focusable element #${id}`).toBe(true);
       }
     },
   );
