@@ -1,16 +1,18 @@
 <!--
-Content file for KOR-12 (/privacy). Learner-facing, so the text is in Vietnamese by design.
+Content file for KOR-12, rendered on /privacy by src/app/privacy/page.tsx.
+Learner-facing, so the text is in Vietnamese by design.
 
-Status: DRAFT v0.1, written by Claude for the product owner to review.
+Status: v0.1, approved by the product owner on 2026-12-10.
 This is a plain-language policy for a small learning project. It is not legal advice.
 Before a public launch, have it checked against current Vietnamese personal-data rules.
 
-Placeholders to fill before release:
-- {{CONTACT_EMAIL}}  -> NEXT_PUBLIC_CONTACT_EMAIL (do not hard-code a personal address)
-- {{SUPABASE_REGION}} -> region chosen when the production Supabase project is created (e.g. Singapore)
-- {{LAST_UPDATED}}   -> date of the version that ships
+Edit the wording here; no component changes are needed. Placeholders are filled at build time
+by src/lib/privacy/policy.ts:
+- {{CONTACT_EMAIL}}   -> NEXT_PUBLIC_CONTACT_EMAIL (do not hard-code a personal address)
+- {{SUPABASE_REGION}} -> PRIVACY_POLICY_CONFIG.supabaseRegion
+- {{LAST_UPDATED}}    -> PRIVACY_POLICY_CONFIG.lastUpdated (change it whenever the text changes)
 
-Implementation (KOR-12): render this file on /privacy; the page h1 is the title below.
+The page h1 is the title below. Keep exactly one "#" heading.
 -->
 
 # Điều khoản và Chính sách quyền riêng tư
