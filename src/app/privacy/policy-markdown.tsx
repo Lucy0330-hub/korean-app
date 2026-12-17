@@ -1,4 +1,4 @@
-import Markdown, { type Components } from "react-markdown";
+import Markdown, { type Components, type ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { linkClass } from "@/lib/ui/styles";
 
@@ -7,6 +7,26 @@ function withoutNode<P extends { node?: unknown }>(props: P): Omit<P, "node"> {
   const { node, ...rest } = props;
   void node;
   return rest;
+}
+
+// Syntax-tree (hast) types, taken from react-markdown so no extra type package is needed.
+type Element = NonNullable<ExtraProps["node"]>;
+type ElementContent = Element["children"][number];
+
+function textOf(node: ElementContent): string {
+  if (node.type === "text") return node.value;
+  if (node.type === "element") return node.children.map(textOf).join("");
+  return "";
+}
+
+/** Names a table region after its header cells, so each table gets a distinct accessible name. */
+export function tableLabel(table: Element | undefined): string {
+  const headerRow = table?.children
+    .filter((child): child is Element => child.type === "element" && child.tagName === "thead")
+    .flatMap((thead) => thead.children)
+    .find((child): child is Element => child.type === "element" && child.tagName === "tr");
+  const headers = headerRow?.children.map(textOf).map((t) => t.trim()).filter(Boolean) ?? [];
+  return headers.length ? `Bảng: ${headers.join(", ")}` : "Bảng";
 }
 
 // Map each markdown element to Tailwind classes. Tables get a scroll wrapper so a
@@ -34,7 +54,7 @@ const components: Components = {
     // Focusable so keyboard users can scroll a wide table on a small screen.
     <div
       role="region"
-      aria-label="Bảng, cuộn ngang để xem hết"
+      aria-label={tableLabel(props.node)}
       tabIndex={0}
       className="mt-4 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300"
     >

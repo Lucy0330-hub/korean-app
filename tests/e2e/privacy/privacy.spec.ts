@@ -87,21 +87,27 @@ test.describe("Privacy policy page", () => {
   });
 
   test(
-    "[TC-AUTH-083] keyboard focus is visible on links",
+    "[TC-AUTH-083] keyboard focus is visible on every link and table region",
     { tag: "@system" },
     async ({ page }) => {
       const privacy = new PrivacyPage(page);
       await privacy.goto();
 
-      await page.keyboard.press("Tab");
-      await expect(privacy.homeLink).toBeFocused();
+      const focusables = page.locator("main a[href], main [tabindex='0']");
+      const count = await focusables.count();
+      expect(count).toBeGreaterThanOrEqual(3); // home link + two table regions
 
-      const outline = await privacy.homeLink.evaluate((el) => {
-        const style = getComputedStyle(el);
-        return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
-      });
-      expect(outline.style).not.toBe("none");
-      expect(outline.width).toBeGreaterThan(0);
+      for (let i = 0; i < count; i++) {
+        await page.keyboard.press("Tab");
+        const target = focusables.nth(i);
+        await expect(target).toBeFocused();
+        const outline = await target.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+        });
+        expect(outline.style, `focus ring on element ${i}`).not.toBe("none");
+        expect(outline.width, `focus ring on element ${i}`).toBeGreaterThan(0);
+      }
     },
   );
 });

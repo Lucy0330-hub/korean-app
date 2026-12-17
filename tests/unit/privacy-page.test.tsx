@@ -34,6 +34,14 @@ describe("/privacy page", () => {
       expect(table.parentElement?.className).toContain("overflow-x-auto");
     }
     expect(within(tables[1]).getByRole("cell", { name: "Supabase" })).toBeDefined();
+
+    // Each scrollable table region is focusable and has its own name.
+    const regions = screen.getAllByRole("region");
+    expect(regions.map((r) => r.getAttribute("tabindex"))).toEqual(regions.map(() => "0"));
+    expect(regions.map((r) => r.getAttribute("aria-label"))).toEqual([
+      "Bảng: Dữ liệu, Khi nào, Bắt buộc?",
+      "Bảng: Nhà cung cấp, Vai trò, Dữ liệu liên quan",
+    ]);
   });
 
   test("has a link back to the home page", () => {

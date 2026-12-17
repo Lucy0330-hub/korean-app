@@ -109,4 +109,9 @@ pnpm test:system
 - **Last updated date:** set to the approval date, 2026-12-10. Change `PRIVACY_POLICY_CONFIG.lastUpdated` whenever the text changes.
 - **Deviation from the story's tech note:** the content file moved from `docs/requirements/auth/` to `src/content/` so it is bundled with the app and edits to it run the app tests in CI.
 
+- **AC7 follow-up:** Lighthouse CI is not in the pipeline yet; AC7 is checked by hand until the planned Lighthouse CI story adds it.
+- **Module-scope file read:** works because the page is prerendered. `export const dynamic = "force-static"` is not available with `cacheComponents`; if the page ever needs request data, import the markdown at build time instead.
+
+**Code review (code-reviewer agent), fixed:** each table region now has its own accessible name built from its header cells; the focus test tabs through every link and table region instead of the home link only; new dependencies pinned to exact versions like the others; the story's technical note now says `NEXT_PUBLIC_CONTACT_EMAIL` is required for production. Not done: `@axe-core/playwright` (contrast is covered by the manual Lighthouse run; worth adding with Lighthouse CI).
+
 **Results (2026-12-17):** lint, typecheck, 18 unit tests, build (`○ /privacy`) and 8 Playwright tests pass. Lighthouse on localhost: Performance 100, Accessibility 100, LCP 0.8 s.
