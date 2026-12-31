@@ -58,8 +58,8 @@
 
 ## Technical notes
 - Related APIs / DB tables: none. Static server-rendered page; route `/privacy` must not be on the protected route list (KOR-10).
-- Text lives in one content file so the product owner can edit wording without touching components. Draft v0.1: [`privacy-policy.vi.md`](../privacy-policy.vi.md) (render it on `/privacy`; fill its `{{CONTACT_EMAIL}}`, `{{SUPABASE_REGION}}` and `{{LAST_UPDATED}}` placeholders from env/config at build time).
-- New environment variables: none. Optional `NEXT_PUBLIC_CONTACT_EMAIL` for the contact line (add to `.env.example` with no real value if used).
+- Text lives in one content file so the product owner can edit wording without touching components. Approved v0.1: [`src/content/privacy-policy.vi.md`](../../../../src/content/privacy-policy.vi.md) (moved from `docs/requirements/auth/` in the implementation PR; render it on `/privacy`; fill its `{{CONTACT_EMAIL}}`, `{{SUPABASE_REGION}}` and `{{LAST_UPDATED}}` placeholders from env/config at build time).
+- New environment variables: `NEXT_PUBLIC_CONTACT_EMAIL` for the contact line (in `.env.example` with no real value). Required by every production build (Vercel Production, self-hosted or a local `pnpm build`), which fails without it so the page never ships without a contact address; CI test runs, Vercel preview/development deployments and `pnpm dev` show a neutral placeholder text.
 - Calls the AI? No.
 
 ## Required tests
@@ -80,7 +80,7 @@
 - [ ] Clear Acceptance Criteria
 - [ ] Story points estimated
 - [ ] No blocking open questions
-- [x] Policy text drafted (v0.1, `privacy-policy.vi.md`)
+- [x] Policy text drafted (v0.1, `src/content/privacy-policy.vi.md`)
 - [x] Policy text approved by the product owner (2026-12-10)
 - [ ] Design available (for UI stories; simple text layout)
 
