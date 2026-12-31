@@ -17,10 +17,16 @@ permissions:
 
 env:
   NEXT_TELEMETRY_DISABLED: 1
+  # Local Supabase only. NEXT_PUBLIC_* values are inlined by `next build`, so the build job needs them too.
+  # The key is the fixed publishable key of every local Supabase stack, not a secret.
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
 
 jobs:
   # ---------- Detect what the PR changes ----------
-  # Unit and system tests run only when app/UI code changes; DB tests only when the database changes.
+  # Unit tests run only when app/UI code changes, DB tests only when the database changes, and system tests
+  # on either: they cover the auth settings and email templates in supabase/.
   # A job skipped by `if:` counts as passed for branch protection, so docs-only PRs can still merge.
   changes:
     name: Detect changes
@@ -163,8 +169,9 @@ jobs:
   system:
     name: System tests
     needs: [changes, smoke]
-    if: ${{ !cancelled() && needs.smoke.result == 'success' && needs.changes.outputs.app == 'true' }}
+    if: ${{ !cancelled() && needs.smoke.result == 'success' && (needs.changes.outputs.app == 'true' || needs.changes.outputs.db == 'true') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -173,6 +180,7 @@ jobs:
         with:
           name: next-build
           path: .next/
+      - uses: ./.github/actions/supabase
       - run: pnpm test:system
       - uses: actions/upload-artifact@v4
         if: failure()

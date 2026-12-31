@@ -1,0 +1,10 @@
+name: Start local Supabase
+description: Start the Supabase services the E2E tests need (Postgres, Auth, REST, Mailpit) and apply migrations.
+runs:
+  using: composite
+  steps:
+    - uses: supabase/setup-cli@v1
+      with:
+        version: 3.5.0
+    - shell: bash
+      run: supabase start -x studio,storage-api,realtime,edge-runtime,logflare,vector,imgproxy,postgres-meta,supavisor > /dev/null
