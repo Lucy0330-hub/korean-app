@@ -62,11 +62,11 @@ Every PR must meet these rules. Branch protection on `main` enforces the last on
 1. **Unit tests**: new or changed logic in `src/` comes with Vitest tests (`*.test.ts(x)` next to the code or in `tests/unit/`).
 2. **Functional tests**: new or changed user-facing behavior comes with Playwright tests in `tests/e2e/`, tagged `@smoke` and/or `@system`.
 3. **Pipeline**: opening or updating a PR runs `.github/workflows/ci.yml`: lint, typecheck, build and the smoke suite always run; unit tests and the system suite run only when the PR changes app/UI code (`src/`, `public/`, `tests/`, dependencies or build/test config); DB tests (pgTAP) run only when the PR changes `supabase/` or the workflow. Skipped jobs count as passed.
-4. **Merge gate**: a PR can be merged into `main` only when every pipeline job passes. No direct pushes to `main`.
+4. **Merge gate**: a PR can be merged into `main` only when every pipeline job passes and every review conversation is resolved. No direct pushes to `main`.
 
 The `test-presence` job fails a PR that changes `src/` without touching any test file. Docs-only or config-only PRs are not affected.
 
-`.github/workflows/ai-review.yml` also has Claude review each PR when it opens (label `ai-review` to rerun), using the checklist in `.claude/agents/code-reviewer.md`. It is advisory, not a merge gate.
+`.github/workflows/ai-review.yml` also has Claude review each PR when it opens (label `ai-review` to rerun), using the checklist in `.claude/agents/code-reviewer.md`. The job is not a required check, but its comments must be resolved before a merge. `.github/workflows/ai-fix.yml` then has Claude fix and resolve the open review comments.
 
 ## Agents
 
@@ -75,6 +75,7 @@ Project subagents live in `.claude/agents/`:
 - `ba-writer` — PRDs, user stories and acceptance criteria from the templates
 - `qa-automation` — test cases and Playwright tests
 - `code-reviewer` — read-only review of the current diff
+- `review-fixer` — fixes unresolved review comments on a PR; also runs in CI after each review
 - `learning-notes` — after a story is implemented, writes a Vietnamese study note (steps, tools, outputs, gotchas, alternatives) and updates the project overview page in Confluence
 
 ## PRP workflow

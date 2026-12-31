@@ -1,7 +1,7 @@
 name: AI review
 
-# Claude reviews a pull request and comments on it. The review is advisory: it is not a required
-# check, so it never blocks a merge. CI (ci.yml) stays the merge gate.
+# Claude reviews a pull request and comments on it. The job is not a required check, but `main`
+# requires every conversation to be resolved, so its comments must be handled before a merge.
 #
 # Runs once when a PR is opened, reopened or marked ready for review. New pushes do not rerun it,
 # to save usage. To ask for another review, add the label `ai-review`.
@@ -122,3 +122,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/ai-review" --silent
+
+  fix:
+    name: AI fix
+    needs: review
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/ai-fix.yml
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      AI_FIX_DEPLOY_KEY: ${{ secrets.AI_FIX_DEPLOY_KEY }}
