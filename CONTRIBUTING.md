@@ -87,7 +87,7 @@ Opening or updating a PR runs the **CI pipeline** (`.github/workflows/ci.yml`):
 
 "App/UI changes" means any change under `src/`, `public/` or `tests/`, to `package.json` / `pnpm-lock.yaml`, to Next.js, TypeScript, PostCSS, Vitest or Playwright config, `.nvmrc`, or the CI workflow itself. A PR that only touches docs, templates or agent files skips unit and system tests. Skipped jobs count as passed, so such a PR can still merge.
 
-`main` is protected: a PR can be merged only when **every job passes**, and nobody pushes to `main` directly.
+`main` is protected: a PR can be merged only when **every job passes** and every review conversation is resolved, and nobody pushes to `main` directly.
 
 ### AI review
 Opening a PR (or marking a draft as ready) also runs `.github/workflows/ai-review.yml`: Claude reviews the change against `.claude/agents/code-reviewer.md` and comments on the PR.
@@ -95,6 +95,14 @@ Opening a PR (or marking a draft as ready) also runs `.github/workflows/ai-revie
 - It is advisory and never blocks a merge. It can be wrong, so check each comment before acting on it.
 - New pushes do not trigger it again. Add the label `ai-review` to ask for another review.
 - It uses the owner's Claude subscription through the repository secret `CLAUDE_CODE_OAUTH_TOKEN`. The token lasts one year; renew it with `claude setup-token`.
+
+### AI fix
+After each AI review, and whenever someone with write access submits a review, `.github/workflows/ai-fix.yml` has Claude work through the unresolved comments, following `.claude/agents/review-fixer.md`.
+
+- It checks each comment, fixes the real problems, and pushes one commit if lint, typecheck and unit tests pass. CI then runs on that commit.
+- It answers every thread and resolves the ones that are done. Threads marked "Needs a person" stay open; reply in the thread to have it try again.
+- It cannot change `.github/`, `.claude/`, `CLAUDE.md` or `AGENTS.md`, and it never merges.
+- It pushes with a deploy key (repository secret `AI_FIX_DEPLOY_KEY`), because a push with the workflow's own token does not start CI.
 
 ### Test tags
 | Tag | Meaning | When it runs |
