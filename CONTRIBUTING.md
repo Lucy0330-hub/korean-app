@@ -89,6 +89,9 @@ Opening or updating a PR runs the **CI pipeline** (`.github/workflows/ci.yml`):
 
 `main` is protected: a PR can be merged only when **every job passes** and every review conversation is resolved, and nobody pushes to `main` directly.
 
+### PR title
+The title follows the commit convention and has the Jira key, e.g. `feat(KOR-12): add flashcard flip animation`. `.github/workflows/pr-title.yml` checks this, and that the branch does not name another key. Jira uses the key to show the PR on the issue. A PR without an issue needs one first.
+
 ### AI review
 Opening a PR (or marking a draft as ready) also runs `.github/workflows/ai-review.yml`: Claude reviews the change against `.claude/agents/code-reviewer.md` and comments on the PR.
 
