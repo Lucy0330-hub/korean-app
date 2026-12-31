@@ -1,0 +1,38 @@
+name: PR title
+
+# Every PR belongs to a Jira issue. Jira links the two by the key in the PR title, so the title must
+# have one. Separate from ci.yml because it also runs when only the title is edited.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  jira-key:
+    name: Jira key in title
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          pattern='^(feat|fix|test|refactor|perf|docs|ci|chore)\((KOR-[1-9][0-9]*)\): .+'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::The PR title needs its Jira key: <type>(KOR-<number>): <description>, e.g. \"feat(KOR-12): add flashcard flip animation\". Edit the title and this check runs again."
+            exit 1
+          fi
+          key="${BASH_REMATCH[2]}"
+          # A branch without a key is fine; a branch with a different one is probably a typo.
+          if [[ "$BRANCH" =~ KOR-[0-9]+ && "${BASH_REMATCH[0]}" != "$key" ]]; then
+            echo "::error::The title says $key but the branch says ${BASH_REMATCH[0]}. Use the same Jira key in both."
+            exit 1
+          fi
+          echo "Jira issue: https://vantt0330.atlassian.net/browse/$key" | tee -a "$GITHUB_STEP_SUMMARY"
