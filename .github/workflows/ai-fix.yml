@@ -42,6 +42,7 @@ jobs:
     outputs:
       threads: ${{ steps.threads.outputs.count }}
       sha: ${{ steps.threads.outputs.sha }}
+      checks: ${{ steps.checks.outcome }}
     steps:
       # The branch itself, not the merge commit, so that the patch applies to it.
       - uses: actions/checkout@v6
@@ -115,20 +116,13 @@ jobs:
           jq -e '.results | length > 0' <<< "$RESULTS" > /dev/null
           printf '%s' "$RESULTS" > .ai-fix/results.json
           git reset -q
-          git add -A -- . ':!.ai-fix' ':!.github' ':!.claude' ':!.claude-pr' ':!.claude.json' ':!.mcp.json' \
-            ':!CLAUDE.md' ':!CLAUDE.local.md' ':!AGENTS.md' ':!.gitmodules' ':!.ripgreprc' ':!.husky'
-          git diff --cached --binary > .ai-fix/fix.patch
-          git diff --cached --stat
+          git add -A
+          keep=(. ':!.ai-fix' ':!.github' ':!.claude' ':!.claude-pr' ':!.claude.json' ':!.mcp.json'
+            ':!CLAUDE.md' ':!CLAUDE.local.md' ':!AGENTS.md' ':!.gitmodules' ':!.ripgreprc' ':!.husky')
+          git diff --cached --binary -- "${keep[@]}" > .ai-fix/fix.patch
+          git diff --cached --stat -- "${keep[@]}"
 
-      - name: Check the fix
-        if: steps.threads.outputs.count != '0'
-        run: |
-          if [ -s .ai-fix/fix.patch ]; then
-            pnpm lint
-            pnpm typecheck
-            pnpm test
-          fi
-
+      # Upload before the checks: they run repo code, which must not be able to change the patch.
       - uses: actions/upload-artifact@v4
         if: steps.threads.outputs.count != '0'
         with:
@@ -136,6 +130,18 @@ jobs:
           path: .ai-fix/
           include-hidden-files: true
           retention-days: 7
+
+      # If a check fails, nothing is pushed, but the threads still get an answer.
+      - name: Check the fix
+        id: checks
+        if: steps.threads.outputs.count != '0'
+        continue-on-error: true
+        run: |
+          if [ -s .ai-fix/fix.patch ]; then
+            pnpm lint
+            pnpm typecheck
+            pnpm test
+          fi
 
       - name: Show why Claude failed
         if: failure() && steps.claude.outcome == 'failure'
@@ -166,21 +172,29 @@ jobs:
           path: ${{ runner.temp }}/ai-fix
 
       - name: Push the fix
+        id: push
         env:
+          CHECKS: ${{ needs.fix.outputs.checks }}
           BRANCH: ${{ github.event.pull_request.head.ref }}
           CHECKED_SHA: ${{ needs.fix.outputs.sha }}
           PATCH: ${{ runner.temp }}/ai-fix/fix.patch
         run: |
           if [ ! -s "$PATCH" ]; then echo "No code change."; exit 0; fi
+          if [ "$CHECKS" != success ]; then echo "::warning::The checks failed. Nothing was pushed."; exit 0; fi
           if [ "$(git rev-parse HEAD)" != "$CHECKED_SHA" ]; then
             echo "::error::The branch changed while Claude was working. Nothing was pushed."; exit 1
           fi
           git apply --index "$PATCH"
+          # A pushed workflow could read the repo's secrets, so check the paths again here.
+          if ! git diff --cached --quiet -- .github .claude .mcp.json CLAUDE.md AGENTS.md; then
+            echo "::error::The patch changes protected files. Nothing was pushed."; exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           key=$(grep -oE 'KOR-[0-9]+' <<< "$BRANCH" | head -1 || true)
           git commit -m "fix${key:+($key)}: address review comments"
           git push origin "HEAD:refs/heads/$BRANCH"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       # Resolve what is fixed, and the AI reviewer's comments that need no change. A person's comment
       # that Claude disagrees with stays open for that person.
@@ -188,14 +202,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DIR: ${{ runner.temp }}/ai-fix
+          PUSHED: ${{ steps.push.outputs.pushed || 'false' }}
         run: |
-          pushed=false; if [ -s "$DIR/fix.patch" ]; then pushed=true; fi
-          jq -c --argjson pushed "$pushed" --slurpfile r "$DIR/results.json" '
+          jq -c --argjson pushed "$PUSHED" --slurpfile r "$DIR/results.json" '
             ($r[0].results | INDEX(.id)) as $result | .[] | . as $t
             | ($result[.id] // {status: "needs_human", reply: "No result for this comment. Please check it."})
+            | if .status == "fixed" and ($pushed | not) then
+                .status = "needs_human" | .reply = "I tried a fix, but it did not pass lint, typecheck and unit tests, so nothing was pushed. See the log of the AI fix run."
+              else . end
             | {id: $t.id, reply,
-               resolve: ((.status == "fixed" and $pushed) or (.status == "no_change" and $t.from_ai)),
-               label: (if .status == "fixed" and $pushed then "Fixed"
+               resolve: (.status == "fixed" or (.status == "no_change" and $t.from_ai)),
+               label: (if .status == "fixed" then "Fixed"
                        elif .status == "no_change" then "No change needed" else "Needs a person" end)}' \
             "$DIR/threads.json" > "$DIR/answers.jsonl"
           sha=$(git rev-parse --short HEAD)

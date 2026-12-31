@@ -66,7 +66,7 @@ Every PR must meet these rules. Branch protection on `main` enforces the last on
 
 The `test-presence` job fails a PR that changes `src/` without touching any test file. Docs-only or config-only PRs are not affected.
 
-`.github/workflows/ai-review.yml` also has Claude review each PR when it opens (label `ai-review` to rerun), using the checklist in `.claude/agents/code-reviewer.md`. It is advisory, not a merge gate. `.github/workflows/ai-fix.yml` then has Claude fix and resolve the open review comments.
+`.github/workflows/ai-review.yml` also has Claude review each PR when it opens (label `ai-review` to rerun), using the checklist in `.claude/agents/code-reviewer.md`. The job is not a required check, but its comments must be resolved before a merge. `.github/workflows/ai-fix.yml` then has Claude fix and resolve the open review comments.
 
 ## Agents
 
