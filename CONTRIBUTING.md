@@ -53,7 +53,7 @@ pnpm typecheck           # TypeScript
 pnpm test                # unit tests (Vitest)
 pnpm test:e2e            # all Playwright tests
 pnpm test:smoke          # Playwright @smoke suite
-pnpm test:system         # Playwright @system suite
+pnpm test:system         # Playwright @system suite; auth tests need pnpm db:start and .env.local
 jmeter -n -t tests/perf/api-smoke.jmx -JBASE_URL=http://localhost:3000 -l results.jtl
 ```
 
@@ -83,7 +83,7 @@ Opening or updating a PR runs the **CI pipeline** (`.github/workflows/ci.yml`):
 | | `build` | `next build` | Always |
 | | `test-presence` | Fails if `src/` changed but no test file did | Always on PRs |
 | Test suite | `smoke` | Playwright `@smoke` tests against the production build | Always |
-| | `system` | Playwright `@system` tests, after smoke passes | Only on app/UI changes |
+| | `system` | Playwright `@system` tests against local Supabase, after smoke passes | Only on app/UI or `supabase/` changes |
 
 "App/UI changes" means any change under `src/`, `public/` or `tests/`, to `package.json` / `pnpm-lock.yaml`, to Next.js, TypeScript, PostCSS, Vitest or Playwright config, `.nvmrc`, or the CI workflow itself. A PR that only touches docs, templates or agent files skips unit and system tests. Skipped jobs count as passed, so such a PR can still merge.
 
@@ -108,7 +108,7 @@ After each AI review, and whenever someone with write access submits a review, `
 | Tag | Meaning | When it runs |
 |---|---|---|
 | `@smoke` | Critical paths, fast | Every PR, after every deploy |
-| `@system` | Full functional / system suite | PRs with app/UI changes |
+| `@system` | Full functional / system suite | PRs with app/UI or `supabase/` changes |
 | `@ai-live` | Calls the real AI | Manually only |
 
 ## Ground rules

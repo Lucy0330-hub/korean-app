@@ -10,5 +10,6 @@ Templates: [`11-learning-note.md`](../templates/11-learning-note.md) (one note p
 | Feature / Epic | Story | Learning note |
 |---|---|---|
 | [KOR-3 Accounts & Learning Progress](https://vantt0330.atlassian.net/wiki/spaces/SD/pages/360494) | KOR-4 Profiles table created automatically | [Học: KOR-4 Profiles table tạo tự động](https://vantt0330.atlassian.net/wiki/spaces/SD/pages/557057) |
+| [KOR-3 Accounts & Learning Progress](https://vantt0330.atlassian.net/wiki/spaces/SD/pages/360494) | KOR-12 Public privacy policy page | [Học: KOR-12 Trang chính sách quyền riêng tư /privacy](https://vantt0330.atlassian.net/wiki/spaces/SD/pages/3899394) |
 
 Add a row when a note is published.
