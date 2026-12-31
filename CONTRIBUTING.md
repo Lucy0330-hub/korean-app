@@ -89,6 +89,13 @@ Opening or updating a PR runs the **CI pipeline** (`.github/workflows/ci.yml`):
 
 `main` is protected: a PR can be merged only when **every job passes**, and nobody pushes to `main` directly.
 
+### AI review
+Opening a PR (or marking a draft as ready) also runs `.github/workflows/ai-review.yml`: Claude reviews the change against `.claude/agents/code-reviewer.md` and comments on the PR.
+
+- It is advisory and never blocks a merge. It can be wrong, so check each comment before acting on it.
+- New pushes do not trigger it again. Add the label `ai-review` to ask for another review.
+- It uses the owner's Claude subscription through the repository secret `CLAUDE_CODE_OAUTH_TOKEN`. The token lasts one year; renew it with `claude setup-token`.
+
 ### Test tags
 | Tag | Meaning | When it runs |
 |---|---|---|
