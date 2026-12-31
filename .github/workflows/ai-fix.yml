@@ -71,7 +71,7 @@ jobs:
                   | .comments.nodes |= map(select(trusted))
                   | select(.comments.nodes | length > 0)
                   | select(.comments.nodes[-1].body | contains("<!-- ai-fix -->") | not)
-                  | {id, path, line: (.line // .originalLine), from_ai: (.comments.nodes[0] | reviewer),
+                  | {id, path, line: (.line // .originalLine), from_ai: (.comments.nodes | all(reviewer)),
                      comments: [.comments.nodes[] | {author: .author.login, body}]}]' > .ai-fix/threads.json
           echo "count=$(jq length .ai-fix/threads.json)" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -180,10 +180,14 @@ jobs:
           PATCH: ${{ runner.temp }}/ai-fix/fix.patch
         run: |
           if [ ! -s "$PATCH" ]; then echo "No code change."; exit 0; fi
-          if [ "$CHECKS" != success ]; then echo "::warning::The checks failed. Nothing was pushed."; exit 0; fi
-          if [ "$(git rev-parse HEAD)" != "$CHECKED_SHA" ]; then
-            echo "::error::The branch changed while Claude was working. Nothing was pushed."; exit 1
-          fi
+          # Without a push the threads still get an answer, with this reason.
+          not_pushed() {
+            echo "::warning::Nothing was pushed: $1."
+            echo "reason=$1" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          if [ "$CHECKS" != success ]; then not_pushed "it did not pass lint, typecheck and unit tests"; fi
+          if [ "$(git rev-parse HEAD)" != "$CHECKED_SHA" ]; then not_pushed "the branch changed while I was working"; fi
           git apply --index "$PATCH"
           # A pushed workflow could read the repo's secrets, so check the paths again here.
           if ! git diff --cached --quiet -- .github .claude .mcp.json CLAUDE.md AGENTS.md; then
@@ -193,22 +197,23 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           key=$(grep -oE 'KOR-[0-9]+' <<< "$BRANCH" | head -1 || true)
           git commit -m "fix${key:+($key)}: address review comments"
-          git push origin "HEAD:refs/heads/$BRANCH"
+          git push origin "HEAD:refs/heads/$BRANCH" || not_pushed "the push was rejected"
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      # Resolve what is fixed, and the AI reviewer's comments that need no change. A person's comment
-      # that Claude disagrees with stays open for that person.
+      # Resolve what is fixed, and threads with only AI comments that need no change. A thread where a
+      # person wrote and Claude changed nothing stays open for that person.
       - name: Answer and resolve the threads
         env:
           GH_TOKEN: ${{ github.token }}
           DIR: ${{ runner.temp }}/ai-fix
           PUSHED: ${{ steps.push.outputs.pushed || 'false' }}
+          REASON: ${{ steps.push.outputs.reason || 'no file was changed' }}
         run: |
-          jq -c --argjson pushed "$PUSHED" --slurpfile r "$DIR/results.json" '
+          jq -c --argjson pushed "$PUSHED" --arg reason "$REASON" --slurpfile r "$DIR/results.json" '
             ($r[0].results | INDEX(.id)) as $result | .[] | . as $t
             | ($result[.id] // {status: "needs_human", reply: "No result for this comment. Please check it."})
             | if .status == "fixed" and ($pushed | not) then
-                .status = "needs_human" | .reply = "I tried a fix, but it did not pass lint, typecheck and unit tests, so nothing was pushed. See the log of the AI fix run."
+                .status = "needs_human" | .reply = "I tried a fix, but nothing was pushed: \($reason). See the log of the AI fix run, or reply here to have me try again."
               else . end
             | {id: $t.id, reply,
                resolve: (.status == "fixed" or (.status == "no_change" and $t.from_ai)),
