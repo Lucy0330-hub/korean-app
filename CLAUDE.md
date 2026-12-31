@@ -28,7 +28,7 @@ pnpm test             # unit tests (Vitest), single run
 pnpm test:watch       # unit tests in watch mode
 pnpm test:e2e         # all Playwright tests (builds and starts the app)
 pnpm test:smoke       # Playwright tests tagged @smoke
-pnpm test:system      # Playwright tests tagged @system
+pnpm test:system      # Playwright tests tagged @system; auth tests need db:start and .env.local (see .env.example)
 pnpm db:start         # start local Supabase (needs Docker, e.g. OrbStack, and the Supabase CLI)
 pnpm db:stop          # stop local Supabase
 pnpm db:reset         # recreate the local database and apply all migrations
@@ -61,7 +61,7 @@ Every PR must meet these rules. Branch protection on `main` enforces the last on
 
 1. **Unit tests**: new or changed logic in `src/` comes with Vitest tests (`*.test.ts(x)` next to the code or in `tests/unit/`).
 2. **Functional tests**: new or changed user-facing behavior comes with Playwright tests in `tests/e2e/`, tagged `@smoke` and/or `@system`.
-3. **Pipeline**: opening or updating a PR runs `.github/workflows/ci.yml`: lint, typecheck, build and the smoke suite always run; unit tests and the system suite run only when the PR changes app/UI code (`src/`, `public/`, `tests/`, dependencies or build/test config); DB tests (pgTAP) run only when the PR changes `supabase/` or the workflow. Skipped jobs count as passed.
+3. **Pipeline**: opening or updating a PR runs `.github/workflows/ci.yml`: lint, typecheck, build and the smoke suite always run; unit tests run only when the PR changes app/UI code (`src/`, `public/`, `tests/`, dependencies or build/test config); the system suite runs on those changes and on `supabase/` changes; DB tests (pgTAP) run only when the PR changes `supabase/` or the workflow. Skipped jobs count as passed.
 4. **Merge gate**: a PR can be merged into `main` only when every pipeline job passes and every review conversation is resolved. No direct pushes to `main`.
 
 The `test-presence` job fails a PR that changes `src/` without touching any test file. Docs-only or config-only PRs are not affected.
